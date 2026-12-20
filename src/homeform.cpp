@@ -924,9 +924,9 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
 #if defined(Q_OS_WIN) || (defined(Q_OS_MAC) && !defined(Q_OS_IOS)) || (defined(Q_OS_ANDROID) && defined(LICENSE))
 #ifndef STEAM_STORE
     connect(engine, &QQmlApplicationEngine::quit, &QGuiApplication::quit);
-    connect(&tLicense, &QTimer::timeout, this, &homeform::licenseTimeout);
-    tLicense.start(600000);
-    licenseRequest();
+    // Personal build: do not start the patron trial timer or the license poll.
+    // licensePopupVisible stays false, so the Patreon dialog never opens and the
+    // session is not closed after the old 10-minute timeout.
 #endif
 #endif
 
@@ -12268,8 +12268,10 @@ void homeform::setPelotonPopupVisible(bool value) {
 bool homeform::licensePopupVisible() { return m_LicensePopupVisible; }
 
 void homeform::setLicensePopupVisible(bool value) {
-
-    m_LicensePopupVisible = value;
+    // Trial expiration is disabled, so this popup cannot be shown.
+    if (value || m_LicensePopupVisible == false)
+        return;
+    m_LicensePopupVisible = false;
     emit licensePopupVisibleChanged(m_LicensePopupVisible);
 }
 
@@ -13052,7 +13054,7 @@ void homeform::licenseRequest() {
     });
 }
 
-void homeform::licenseTimeout() { setLicensePopupVisible(true); }
+void homeform::licenseTimeout() {}
 #endif
 
 void homeform::changeTimestamp(QTime source, QTime actual) {
