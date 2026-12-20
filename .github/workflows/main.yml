@@ -2859,7 +2859,7 @@ jobs:
   fitpro-build:
     # The type of runner that the job will run on
     runs-on: ubuntu-22.04
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/master')
 
     strategy:
       matrix:
@@ -2887,7 +2887,6 @@ jobs:
       - name: Checkout FitPro branch code
         uses: actions/checkout@v3
         with:
-          ref: claude/fervent-newton-a25bb2
           token: ${{ secrets.GITHUB_TOKEN }}
           submodules: 'false'  # Prima disattiva il checkout automatico dei submodule
 
@@ -2949,7 +2948,6 @@ jobs:
           echo "#define INTERVALSICU_CLIENT_ID ${{ secrets.intervalsicu_client_id }}" >> secret.h
           echo "#define INTERVALSICU_CLIENT_SECRET ${{ secrets.intervalsicu_client_secret }}" >> secret.h
           echo "${{ secrets.cesiumkey }}" >> inner_templates/googlemaps/cesium-key.js
-          echo "#define LICENSE" >> secret.h
           # Keep the QML and C++ defaults identical for this artifact variant.
           SETTING_KEY='${{ matrix.variant.setting_key }}' \
           SETTING_VALUE='${{ matrix.variant.setting_value }}' \
